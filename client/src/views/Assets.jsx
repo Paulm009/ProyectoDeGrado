@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, assetUrl } from '../api.js'
 import { hasCapability } from '../permissions.js'
-import { readImageSize, validateAssetFile } from '../validation.js'
+import { readImageSize, validateAssetFile, validateCampaignId } from '../validation.js'
 
 export default function Assets({ capabilities = [], showToast }) {
   const [targets, setTargets] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [targetError, setTargetError] = useState(null)
+  const [campaignId, setCampaignId] = useState('')
   const [mediaError, setMediaError] = useState(null)
   const [uploadedMedia, setUploadedMedia] = useState(null)
   const [uploadingTarget, setUploadingTarget] = useState(false)
@@ -40,6 +41,11 @@ export default function Assets({ capabilities = [], showToast }) {
     const file = event.target.files && event.target.files[0]
     event.target.value = ''
     if (!file) return
+    const idError = validateCampaignId(campaignId)
+    if (idError) {
+      setTargetError(idError)
+      return
+    }
     const errors = validateAssetFile(file, 'target')
     if (errors.file) {
       setTargetError(errors.file)
@@ -55,12 +61,12 @@ export default function Assets({ capabilities = [], showToast }) {
     setTargetError(null)
     setError(null)
     try {
-      const created = await api.createImageTarget(file)
+      const created = await api.createImageTarget(file, campaignId.trim())
       setTargets((current) => {
         const withoutDup = current.filter((t) => t.name !== created.name)
         return [...withoutDup, created].sort((a, b) => a.name.localeCompare(b.name))
       })
-      showToast && showToast(`Afiche ${created.name} generado correctamente.`)
+      showToast && showToast(`Afiche ${created.name} con QR de ${campaignId.trim()} generado correctamente.`)
     } catch (err) {
       setError(err.message)
     } finally {
@@ -116,6 +122,24 @@ export default function Assets({ capabilities = [], showToast }) {
           <section className="card p-5 space-y-3">
             <h2 className="font-display font-bold text-[#18241e]">Afiches objetivo</h2>
             <p className="text-xs text-[#657069]">PNG o JPG, al menos 640 × 480 px, máx. 15 MB y alto contraste.</p>
+            <div className="space-y-1">
+              <label htmlFor="qr-campaign-id" className="block text-xs font-semibold text-[#4a5750]">
+                ID de la campaña destino del QR
+              </label>
+              <input
+                id="qr-campaign-id"
+                value={campaignId}
+                onChange={(event) => {
+                  setCampaignId(event.target.value)
+                  setTargetError(null)
+                }}
+                placeholder="Ej. camp-cafe-altura"
+                className="w-full px-3 py-2 rounded-xl border border-[#dcdad2] text-sm focus:outline-none focus:ring-2 focus:ring-[#1b4332]/20"
+              />
+              <p className="text-[11px] text-[#657069]">
+                El QR de la franja inferior abrirá <code>/ar/{campaignId.trim() || 'ID-campaña'}</code>. Usa el mismo ID al crear la campaña.
+              </p>
+            </div>
             <input ref={targetRef} type="file" accept="image/png,image/jpeg" className="hidden" onChange={handleTarget} />
             <button
               onClick={() => targetRef.current?.click()}

@@ -30,6 +30,15 @@ function cleanText(value) {
   return isBlank(value) ? '' : String(value).trim()
 }
 
+export function validateCampaignId(value) {
+  const clean = cleanText(value)
+  if (!clean) return 'Indica el ID de la campaña destino del QR.'
+  if (!CAMPAIGN_ID.test(clean)) {
+    return 'El identificador solo puede contener letras, números, guiones y guiones bajos (3 a 64 caracteres).'
+  }
+  return null
+}
+
 function textError(value, field, { min = 1, max = 120, required = true } = {}) {
   if (isBlank(value)) return required ? `${field} es obligatorio.` : null
   const clean = String(value).trim()

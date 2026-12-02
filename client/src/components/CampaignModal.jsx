@@ -57,6 +57,7 @@ export default function CampaignModal({ editing, locales, capabilities = [], onC
       : emptyForm()
   )
   const [fieldErrors, setFieldErrors] = useState({})
+  const [campaignId] = useState(() => editing?.campaign_id || `camp-${Date.now()}`)
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState(null)
   const [targets, setTargets] = useState([])
@@ -140,13 +141,13 @@ export default function CampaignModal({ editing, locales, capabilities = [], onC
     setErr(null)
     setFieldErrors((current) => ({ ...current, target_file: undefined }))
     try {
-      const created = await api.createImageTarget(file)
+      const created = await api.createImageTarget(file, campaignId)
       setTargets((list) => {
         const withoutDup = list.filter((t) => t.name !== created.name)
         return [...withoutDup, created].sort((a, b) => a.name.localeCompare(b.name))
       })
       setForm((current) => ({ ...current, target_name: created.name }))
-      showToast && showToast('Afiche objetivo creado correctamente.')
+      showToast && showToast('Afiche con QR de campaña creado correctamente.')
     } catch (e) {
       setErr(e.message)
     } finally {
@@ -185,7 +186,6 @@ export default function CampaignModal({ editing, locales, capabilities = [], onC
   }
 
   async function handleSave() {
-    const campaignId = editing ? editing.campaign_id : `camp-${Date.now()}`
     const errors = validateCampaignInput({ ...form, campaign_id: campaignId })
     if (form.estado === 'PUBLICADA' && !canPublish) {
       errors.estado = 'Solo Gerencia puede publicar una campaña.'
@@ -210,6 +210,7 @@ export default function CampaignModal({ editing, locales, capabilities = [], onC
       original_path: selectedTarget?.originalPath || `/image-targets/${targetName}_original.png`,
       properties: selectedTarget?.properties || {},
       contrast_score: selectedTarget?.contrastScore ?? selectedTarget?.contrast_score ?? 80,
+      qr_access_url: selectedTarget?.qrAccessUrl,
     }
 
     const content = {
@@ -411,7 +412,9 @@ export default function CampaignModal({ editing, locales, capabilities = [], onC
                 >
                   {uploadingTarget ? 'Generando objetivo…' : 'Subir nuevo afiche'}
                 </button>
-                <span className="text-[11px] text-[#657069]">PNG o JPG de al menos 640 × 480 px, máx. 15 MB.</span>
+                <span className="text-[11px] text-[#657069]">
+                  PNG o JPG de al menos 640 × 480 px, máx. 15 MB. El QR de acceso AR se incrusta abajo con el ID de esta campaña.
+                </span>
               </div>
             ) : (
               <p className="mt-2 text-[11px] text-[#657069]">

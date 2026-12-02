@@ -51,9 +51,12 @@ async function request(path, { method = 'GET', body, keepalive = false } = {}) {
   return data
 }
 
-async function uploadFile(path, file, field = 'file') {
+async function uploadFile(path, file, field = 'file', fields = {}) {
   const form = new FormData()
   form.append(field, file)
+  for (const [key, value] of Object.entries(fields)) {
+    if (value !== undefined && value !== null && value !== '') form.append(key, value)
+  }
   const res = await fetch(`${API_BASE}${path}`, {
     method: 'POST',
     headers: authHeaders(),
@@ -108,7 +111,8 @@ export const api = {
 
   // Image targets y medios AR
   listImageTargets: () => request('/api/v1/admin/image-targets'),
-  createImageTarget: (file) => uploadFile('/api/v1/admin/image-targets', file),
+  createImageTarget: (file, campaignId) =>
+    uploadFile('/api/v1/admin/image-targets', file, 'file', { campaignId }),
   uploadMedia: (file) => uploadFile('/api/v1/admin/media', file),
 
   // Público / WebAR
