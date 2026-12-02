@@ -45,6 +45,8 @@ npm run dev
 
 Abre http://localhost:5173. El frontend de desarrollo proxifica `/api`, `/image-targets` y `/media` al backend en `:3000`.
 
+Si esos puertos ya están ocupados por otro proceso, `npm run dev` elige automáticamente el siguiente puerto libre para la API y para Vite; la URL exacta se muestra en la consola. Puedes fijarlos con `API_PORT` y `WEB_PORT`.
+
 ### Credenciales de demostración
 
 | Usuario | Contraseña | Rol |

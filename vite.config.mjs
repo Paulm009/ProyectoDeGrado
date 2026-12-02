@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const apiPort = Number(process.env.API_PORT || process.env.PORT || 3000)
 
 export default defineConfig({
   root: path.resolve(__dirname, 'client'),
@@ -15,9 +16,9 @@ export default defineConfig({
     strictPort: true,
     allowedHosts: true,
     proxy: {
-      '/api': 'http://localhost:3000',
-      '/image-targets': 'http://localhost:3000',
-      '/media': 'http://localhost:3000',
+      '/api': `http://localhost:${apiPort}`,
+      '/image-targets': `http://localhost:${apiPort}`,
+      '/media': `http://localhost:${apiPort}`,
     },
   },
   build: {

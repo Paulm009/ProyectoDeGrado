@@ -8,7 +8,7 @@
     "seed": "node prisma/seed.js"
   },
   "scripts": {
-    "dev": "concurrently -k -n API,WEB -c green,cyan \"node src/server/app.js\" \"vite\"",
+    "dev": "node scripts/dev.mjs",
     "dev:api": "node src/server/app.js",
     "dev:web": "vite",
     "build": "vite build",
